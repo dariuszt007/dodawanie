@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>たし算ゲーム</title>
+
+<style>
+body {
+    font-family: Arial;
+    text-align: center;
+    background: linear-gradient(#4facfe, #00f2fe);
+    margin: 0;
+}
+
+h1 { color: white; }
+
+.container {
+    padding: 10px;
+}
+
+button.answer {
+    width: 40%;
+    padding: 20px;
+    font-size: 24px;
+    margin: 10px;
+    border: none;
+    border-radius: 15px;
+    color: white;
+    cursor: pointer;
+}
+
+.red { background: #ff6b6b; }
+.green { background: #51cf66; }
+.blue { background: #339af0; }
+.orange { background: #ffa94d; }
+
+button:active {
+    transform: scale(0.95);
+}
+
+input, button.control {
+    padding: 10px;
+    font-size: 16px;
+    margin: 5px;
+}
+</style>
+</head>
+<body>
+
+<h1>🎯 正しい答えをえらぼう！</h1>
+
+<div class="container">
+    数の範囲:
+    <input type="number" id="min" value="0" style="width:60px;">
+    -
+    <input type="number" id="max" value="20" style="width:60px;">
+    <br>
+    <button class="control" onclick="startGame()">スタート</button>
+    <button class="control" onclick="restartGame()">リスタート</button>
+</div>
+
+<h2 id="task"></h2>
+<h3 id="message"></h3>
+<h2>⭐ ポイント: <span id="score">0</span></h2>
+
+<div>
+    <button class="answer red" onclick="check(this)"></button>
+    <button class="answer green" onclick="check(this)"></button><br>
+    <button class="answer blue" onclick="check(this)"></button>
+    <button class="answer orange" onclick="check(this)"></button>
+</div>
+
+<script>
+let correctAnswer = 0;
+let score = 0;
+
+const buttons = document.querySelectorAll(".answer");
+
+// nowe zadanie
+function newTask() {
+    let min = Number(minInput.value);
+    let max = Number(maxInput.value);
+
+    let a = rand(min, max);
+    let b = rand(min, max);
+
+    correctAnswer = a + b;
+    task.textContent = a + " + " + b;
+    message.textContent = "";
+
+    let answers = [correctAnswer];
+
+    while (answers.length < 4) {
+        let wrong = correctAnswer + rand(-10, 10);
+        if (!answers.includes(wrong)) {
+            answers.push(wrong);
+        }
+    }
+
+    shuffle(answers);
+
+    buttons.forEach((btn, i) => {
+        btn.textContent = answers[i];
+    });
+}
+
+// ✅ POPRAWKA TUTAJ
+function check(btn) {
+    let value = Number(btn.textContent);
+
+    if (value === correctAnswer) {
+        score++;
+        scoreEl.textContent = score;
+        message.textContent = "✅ せいかい！"; // dobrze
+    } else {
+        // 👉 pokazujemy poprawną odpowiedź
+        message.textContent = "❌ ちがうよ！ 正しい答えは " + correctAnswer;
+    }
+
+    setTimeout(newTask, 1200);
+}
+
+function startGame() {
+    score = 0;
+    scoreEl.textContent = score;
+    newTask();
+}
+
+function restartGame() {
+    score = 0;
+    scoreEl.textContent = score;
+    task.textContent = "";
+    message.textContent = "";
+}
+
+// pomocnicze
+function rand(min, max) {
+    return Math.floor(Math.random() * (max - min + 1)) + min;
+}
+
+function shuffle(array) {
+    for (let i = array.length - 1; i > 0; i--) {
+        let j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+    }
+}
+
+const task = document.getElementById("task");
+const message = document.getElementById("message");
+const scoreEl = document.getElementById("score");
+const minInput = document.getElementById("min");
+const maxInput = document.getElementById("max");
+</script>
+
+</body>
+</html>
